@@ -1,11 +1,22 @@
--- Demostracion de restricciones 
+-- Demostracion de restricciones. Ejecutar despues de 004, UNA sentencia a la vez:
+-- todas deben ser rechazadas por el servidor.
+-- (La edad minima y el costo no negativo los valida el backend, no la base de datos.)
 
--- Check edad >= 16
+-- ck_vehiculo_tipo: tipo de vehiculo no admitido
+INSERT INTO vehiculo (id_usuario, tipo, modelo, capacidad) VALUES (1, 'camion', 'Prueba', 2);
 
-INSERT INTO USUARIO (id_usuario, primer_nombre, primer_apellido, edad, correo, contrasena, rol, ocupacion) 
-VALUES ('9999999999', 'Niño', 'Prueba', 14, 'niño@unicesar.edu.co', '$2b$10$hashedpassword', 'Pasajero', 'Estudiante');
+-- ck_automovil_numero_puertas: solo 2, 3, 4 o 5
+UPDATE automovil SET numero_puertas = 7 WHERE id_vehiculo = 1;
 
--- costo >= 0
+-- CK_calificacion_puntuacion: entre 1 y 5
+INSERT INTO calificacion (id_reserva, id_evaluador, id_evaluado, puntuacion) VALUES (1, 2, 1, 9);
 
-INSERT INTO VIAJE (id_conductor, id_ruta, fecha_hora_salida, costo, cupos_disponibles, estado) 
-VALUES ('1002345678', 1, '2026-11-01 08:00:00', -500.00, 3, 'Disponible');
+-- ck_reporte_distintos: nadie puede reportarse a si mismo
+INSERT INTO reporte (id_viaje, id_reportador, id_reportado, rol_reportado, motivo, fecha_creacion, fecha_actualizacion)
+VALUES (1, 1, 1, 'conductor', 'otro', now(), now());
+
+-- Indice unico parcial: un pasajero no puede tener dos reservas activas
+INSERT INTO reserva_viaje (id_viaje, id_pasajero, fecha_reserva, estado) VALUES (1, 2, now(), 'activa');
+
+-- Llave foranea RESTRICT: no se puede borrar un usuario con viajes
+DELETE FROM "Usuarios" WHERE "IdPersonas" = 1;
