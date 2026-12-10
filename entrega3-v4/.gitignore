@@ -1,0 +1,20 @@
+# Secretos y configuraciones locales
+.env
+.env.*
+*.pem
+*.key
+.pgpass
+
+# Respaldos y datos exportados
+*.dump
+*.backup
+*.sql.gz
+*.tar
+
+# Temporales de clientes/IDE
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,155 @@
+%% Diagrama EER lógico de Cozymov_db.
+%% Los alias de entidad se usan para una representación legible; el nombre físico real
+%% se indica en comentarios/etiquetas y se conserva en los scripts SQL.
+erDiagram
+    USUARIOS {
+        int IdPersonas PK
+        varchar Cedula UK
+        varchar Correo UK
+        varchar rol
+        boolean es_administrador
+    }
+    IDENTIDAD_EXTERNA {
+        bigint id_identidad PK
+        int id_usuario FK
+        varchar proveedor
+        varchar sub
+    }
+    TELEFONO_USUARIO {
+        bigint id_telefono PK
+        int id_usuario FK
+        varchar telefono
+    }
+    PREFERENCIA {
+        int id_usuario PK,FK
+        smallint prioridad_costo
+        smallint prioridad_tiempo
+        boolean preferir_compartir
+    }
+    RUTA {
+        bigint id_ruta PK
+        varchar origen
+        varchar destino
+        numeric lat_origen
+        numeric lon_origen
+        numeric lat_destino
+        numeric lon_destino
+    }
+    VEHICULO {
+        bigint id_vehiculo PK
+        int id_usuario FK
+        int id_verificador FK
+        varchar tipo
+        varchar estado_verificacion
+        int capacidad
+    }
+    AUTOMOVIL {
+        bigint id_vehiculo PK,FK
+        smallint numero_puertas
+        varchar placa
+    }
+    MOTO {
+        bigint id_vehiculo PK,FK
+        varchar modalidad
+        varchar placa
+    }
+    BICICLETA_ELECTRICA {
+        bigint id_vehiculo PK,FK
+        varchar numero_serie UK
+        numeric velocidad_maxima
+        numeric capacidad_peso
+    }
+    VIAJE {
+        bigint id_viaje PK
+        int IdUsuario FK
+        bigint id_ruta FK
+        timestamp fecha_hora_salida
+        numeric costo
+        int cupos_disponibles
+        varchar estado
+    }
+    SOLICITUD {
+        bigint id_solicitud PK
+        int id_usuario FK
+        bigint id_ruta FK
+        bigint id_viaje FK
+        timestamp fecha_hora
+        varchar estado
+    }
+    RESERVA_VIAJE {
+        bigint id_reserva PK
+        bigint id_viaje FK
+        int id_pasajero FK
+        timestamp fecha_reserva
+        varchar estado
+    }
+    CALIFICACION {
+        bigint id_calificacion PK
+        bigint id_reserva FK
+        int id_evaluador FK
+        int id_evaluado FK
+        smallint puntuacion
+    }
+    MENSAJES {
+        int IdMensaje PK
+        int IdEmisor FK
+        int IdReceptor FK
+        varchar Contenido
+        timestamptz FechaHora
+    }
+    NOTIFICACION {
+        bigint id_notificacion PK
+        int id_usuario FK
+        bigint id_viaje FK
+        int id_actor FK
+        varchar tipo
+    }
+    REPORTE {
+        bigint id_reporte PK
+        bigint id_viaje FK
+        int id_reportador FK
+        int id_reportado FK
+        int id_revisor FK
+        varchar motivo
+        varchar estado
+    }
+    REPORTE_EVIDENCIA {
+        bigint id_evidencia PK
+        bigint id_reporte FK
+        varchar ruta
+        varchar content_type
+    }
+
+    USUARIOS ||--o{ IDENTIDAD_EXTERNA : vincula
+    USUARIOS ||--o{ TELEFONO_USUARIO : registra
+    USUARIOS ||--o| PREFERENCIA : configura
+    USUARIOS ||--o{ VEHICULO : posee
+    USUARIOS o|--o{ VEHICULO : verifica
+    VEHICULO ||--o| AUTOMOVIL : especializa
+    VEHICULO ||--o| MOTO : especializa
+    VEHICULO ||--o| BICICLETA_ELECTRICA : especializa
+    USUARIOS ||--o{ VIAJE : conduce
+    RUTA o|--o{ VIAJE : referencia
+    USUARIOS ||--o{ SOLICITUD : solicita
+    RUTA ||--o{ SOLICITUD : describe
+    VIAJE o|--o{ SOLICITUD : atiende
+    VIAJE ||--o{ RESERVA_VIAJE : recibe
+    USUARIOS ||--o{ RESERVA_VIAJE : reserva
+    RESERVA_VIAJE ||--o{ CALIFICACION : recibe
+    USUARIOS ||--o{ CALIFICACION : evalua
+    USUARIOS ||--o{ CALIFICACION : es_evaluado
+    USUARIOS ||--o{ MENSAJES : emite
+    USUARIOS ||--o{ MENSAJES : recibe
+    USUARIOS ||--o{ NOTIFICACION : recibe
+    VIAJE o|--o{ NOTIFICACION : contextualiza
+    USUARIOS o|--o{ NOTIFICACION : actor
+    VIAJE ||--o{ REPORTE : origina
+    USUARIOS ||--o{ REPORTE : reporta
+    USUARIOS ||--o{ REPORTE : es_reportado
+    USUARIOS o|--o{ REPORTE : revisa
+    REPORTE ||--o{ REPORTE_EVIDENCIA : adjunta
+
+%% La restricción total/disjunta de la especialización de VEHICULO no se expresa
+%% completamente en Mermaid: 004 la valida al COMMIT (exactamente un subtipo compatible).
+%% AUDITORIA_RESERVA y __EFMigrationsHistory son tablas técnicas añadidas/administradas
+%% aparte y se describen en ESQUEMA_RELACIONAL.md y DICCIONARIO_DATOS.md.
