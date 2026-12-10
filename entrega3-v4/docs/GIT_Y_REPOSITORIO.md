@@ -23,7 +23,8 @@ Cozymov_Entrega3/
 │   ├── 02_pruebas_funciones_procedimientos_triggers.sql
 │   ├── 03–06_concurrencia_*.sql
 │   ├── 07_prueba_roles.sql
-│   └── 08_prueba_set_null_notificaciones.sql
+│   ├── 08_prueba_diagnostico.sql
+│   └── 09_prueba_set_null_notificaciones.sql
 └── docs/
     ├── DIAGRAMA_EER.mmd / .dot / .svg / .png
     ├── ESQUEMA_RELACIONAL.md
